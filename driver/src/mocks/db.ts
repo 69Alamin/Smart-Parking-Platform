@@ -36,6 +36,23 @@ export interface Location {
   lng: number
 }
 
+export interface Violation {
+  id: string
+  locationName: string
+  category: string
+  description: string
+  createdAt: string
+  status: 'Open' | 'Under review' | 'Resolved'
+}
+
+export interface Message {
+  id: string
+  sender: 'driver' | 'manager'
+  text: string
+  createdAt: string
+  locationName: string
+}
+
 export const now = new Date()
 
 const todayAt = (hour: number, minute = 0) => {
@@ -125,6 +142,10 @@ export const db = {
     },
   ] as Location[],
   reservations: [] as Reservation[],
+  violations: [] as Violation[],
+  messages: [
+    { id: 'msg-1', sender: 'manager', text: 'Hello! Let us know if you need help with your booking.', createdAt: new Date().toISOString(), locationName: 'Bashundhara City Parking' },
+  ] as Message[],
 }
 
 const locations = db.locations
@@ -242,3 +263,69 @@ db.reservations.slice(-2).forEach((reservation, index) => {
   reservation.status = 'Cancelled'
   reservation.cancelledAt = subDays(now, index + 1).toISOString()
 })
+
+export function saveMockData() {
+  if (typeof localStorage === 'undefined') return
+  localStorage.setItem('parkflow_demo_reservations', JSON.stringify(db.reservations))
+  localStorage.setItem('parkflow_demo_locations', JSON.stringify(db.locations))
+  localStorage.setItem('parkflow_demo_violations', JSON.stringify(db.violations))
+  localStorage.setItem('parkflow_demo_messages', JSON.stringify(db.messages))
+  localStorage.setItem('parkflow_demo_account', JSON.stringify({
+    user: db.user,
+    vehicle: db.vehicle,
+    preferences: db.preferences,
+  }))
+}
+
+export function syncDemoPricing() {
+  if (typeof localStorage === 'undefined') return
+  try {
+    const pricing = JSON.parse(localStorage.getItem('parkflow_admin_pricing') || '{}') as Record<string, { base?: number }>
+    db.locations.forEach((location) => {
+      const base = pricing[location.name]?.base
+      if (Number.isFinite(base)) location.hourlyRate = base
+    })
+  } catch {
+    console.error('Could not read the saved demo pricing rules')
+  }
+}
+
+if (typeof localStorage !== 'undefined') {
+  try {
+    const savedReservations = localStorage.getItem('parkflow_demo_reservations')
+    const savedLocations = localStorage.getItem('parkflow_demo_locations')
+    const savedViolations = localStorage.getItem('parkflow_demo_violations')
+    const savedMessages = localStorage.getItem('parkflow_demo_messages')
+    const savedAccount = localStorage.getItem('parkflow_demo_account')
+    if (savedReservations) {
+      const parsed: unknown = JSON.parse(savedReservations)
+      if (Array.isArray(parsed)) db.reservations = parsed as Reservation[]
+    }
+    if (savedLocations) {
+      const parsed: unknown = JSON.parse(savedLocations)
+      if (Array.isArray(parsed)) db.locations = parsed as Location[]
+    }
+    if (savedViolations) {
+      const parsed: unknown = JSON.parse(savedViolations)
+      if (Array.isArray(parsed)) db.violations = parsed as Violation[]
+    }
+    if (savedMessages) {
+      const parsed: unknown = JSON.parse(savedMessages)
+      if (Array.isArray(parsed)) db.messages = parsed as Message[]
+    }
+    if (savedAccount) {
+      const parsed = JSON.parse(savedAccount) as Partial<typeof db>
+      if (parsed.user) Object.assign(db.user, parsed.user)
+      if (parsed.vehicle) Object.assign(db.vehicle, parsed.vehicle)
+      if (parsed.preferences) Object.assign(db.preferences, parsed.preferences)
+    }
+  } catch {
+    localStorage.removeItem('parkflow_demo_reservations')
+    localStorage.removeItem('parkflow_demo_locations')
+    localStorage.removeItem('parkflow_demo_violations')
+    localStorage.removeItem('parkflow_demo_messages')
+    localStorage.removeItem('parkflow_demo_account')
+  }
+}
+
+syncDemoPricing()

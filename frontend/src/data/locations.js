@@ -113,6 +113,49 @@ export const locations = [
   },
 ]
 
-export const getLocation = (id) => locations.find((l) => l.id === id)
+export function getLocations() {
+  let pricing = {}
+  let demoLocations = []
+  let adminLocations = []
+  try {
+    pricing = JSON.parse(localStorage.getItem('parkflow_admin_pricing') || '{}')
+    demoLocations = JSON.parse(localStorage.getItem('parkflow_demo_locations') || '[]')
+    adminLocations = JSON.parse(localStorage.getItem('parkflow_admin_locations') || '[]')
+  } catch {
+    return locations
+  }
+  const configured = locations.map((location) => {
+    const rate = pricing[location.name]?.base
+    const demoLocation = demoLocations.find((item) => item.name === location.name)
+    return {
+      ...location,
+      pricePerHour: Number.isFinite(rate) ? rate : location.pricePerHour,
+      availableSpaces: Number.isFinite(demoLocation?.freeSpaces) ? demoLocation.freeSpaces : location.availableSpaces,
+    }
+  }).filter((location) => !adminLocations.some((item) => item.name === location.name && item.status === 'Maintenance'))
+  const existingNames = new Set(locations.map((location) => location.name))
+  const addedLocations = demoLocations
+    .filter((location) => !existingNames.has(location.name) && !adminLocations.some((item) => item.name === location.name && item.status === 'Maintenance'))
+    .map((location) => ({
+      id: location.id,
+      name: location.name,
+      area: location.area,
+      address: location.address,
+      pricePerHour: location.hourlyRate,
+      totalSpaces: location.totalSpaces,
+      availableSpaces: location.freeSpaces,
+      distanceKm: location.distanceKm,
+      tier: 'Standard',
+      hours: 'Open 24 hours',
+      tone: 'slate',
+      lat: location.lat,
+      lng: location.lng,
+      description: `${location.name} provides convenient parking at ${location.address}.`,
+      amenities: location.features,
+    }))
+  return [...configured, ...addedLocations]
+}
 
-export const lowestRate = Math.min(...locations.map((l) => l.pricePerHour))
+export const getLocation = (id) => getLocations().find((location) => location.id === id)
+
+export const getLowestRate = () => Math.min(...getLocations().map((location) => location.pricePerHour))

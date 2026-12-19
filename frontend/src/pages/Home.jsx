@@ -16,7 +16,7 @@ import Button from '../components/Button'
 import ParkingArt from '../components/ParkingArt'
 import LocationCard from '../components/LocationCard'
 import { STATS } from '../data/site'
-import { locations, lowestRate } from '../data/locations'
+import { getLocations, getLowestRate } from '../data/locations'
 
 const steps = [
   {
@@ -175,7 +175,7 @@ function SectionTitle({ eyebrow, title, text, center = true, light = false }) {
 
 export default function Home() {
   usePageTitle('')
-  const featured = locations.slice(0, 3)
+  const featured = getLocations().slice(0, 3)
 
   return (
     <>
@@ -273,7 +273,7 @@ export default function Home() {
             />
             <div className="relative mx-auto max-w-2xl">
               <p className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-sm font-semibold text-white">
-                <MapPin size={16} /> Parking from ৳{lowestRate} per hour
+                <MapPin size={16} />                 Parking from ৳{getLowestRate()} per hour
               </p>
               <h2 className="mt-6 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
                 Ready to park smarter?

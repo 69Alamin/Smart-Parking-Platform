@@ -5,19 +5,20 @@ import PageHeader from '../components/PageHeader'
 import Button from '../components/Button'
 import Faq from '../components/Faq'
 import { plans, pricingFaqs } from '../data/pricing'
-import { locations, lowestRate } from '../data/locations'
+import { getLocations, getLowestRate } from '../data/locations'
 
 const planIcons = { standard: Car, premium: Crown, monthly: CalendarDays }
 
 export default function Pricing() {
   usePageTitle('Pricing')
+  const locations = getLocations()
 
   return (
     <>
       <PageHeader
         eyebrow="Simple, transparent pricing"
         title="Only pay for the time you park."
-        subtitle={`Parking starts from just ৳${lowestRate} per hour, with no subscription or hidden service fees.`}
+        subtitle={`Parking starts from just ৳${getLowestRate()} per hour, with no subscription or hidden service fees.`}
       />
 
       {/* Plans */}

@@ -35,8 +35,21 @@ export default function Register() {
     const found = validate(values)
     setErrors(found)
     if (Object.keys(found).length) return
-    // TODO (backend): POST /api/auth/register with the values.
-    // New driver accounts must be approved by an admin before they can log in.
+    const accounts = JSON.parse(localStorage.getItem('parkflow_driver_accounts') || '[]')
+    if (accounts.some((account) => account.email.toLowerCase() === values.email.toLowerCase())) {
+      setErrors({ email: 'An account request already exists for this email.' })
+      return
+    }
+    accounts.push({
+      id: `DRV-${String(Date.now()).slice(-6)}`,
+      name: `${values.firstName} ${values.lastName}`,
+      phone: values.phone,
+      email: values.email,
+      plate: 'Vehicle details pending',
+      submitted: new Date().toLocaleDateString('en-GB'),
+      status: 'Pending',
+    })
+    localStorage.setItem('parkflow_driver_accounts', JSON.stringify(accounts))
     setDone(true)
   }
 

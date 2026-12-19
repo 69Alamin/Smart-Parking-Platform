@@ -38,13 +38,25 @@ export default function Login() {
     if (Object.keys(found).length) return
 
     if (role === 'driver') {
+      const accounts = JSON.parse(localStorage.getItem('parkflow_driver_accounts') || '[]')
+      const account = accounts.find((item) => item.email.toLowerCase() === values.email.toLowerCase())
+      if (account && account.status !== 'Approved') {
+        setErrors({ email: account.status === 'Rejected' ? 'This account request was declined. Contact support for help.' : 'Your driver account is awaiting admin approval.' })
+        return
+      }
       localStorage.setItem('parkflow_session', 'active')
       navigate('/driver/dashboard', { replace: true })
       return
     }
 
+    if (role === 'manager') {
+      localStorage.setItem('parkflow_manager_session', 'active')
+      navigate('/manager/dashboard', { replace: true })
+      return
+    }
+
     localStorage.setItem('parkflow-auth', 'true')
-    navigate(role === 'manager' ? '/admin/managers' : '/admin', { replace: true })
+    navigate('/admin', { replace: true })
   }
 
   return (

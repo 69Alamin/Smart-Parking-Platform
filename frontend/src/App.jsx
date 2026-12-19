@@ -13,6 +13,7 @@ import Register from './pages/Register'
 import NotFound from './pages/NotFound'
 
 const AdminApp = lazy(() => import('../../Admin/src/App'))
+const ManagerApp = lazy(() => import('../../Admin/src/ManagerApp'))
 const DriverApp = lazy(() => import('../../driver/src/App'))
 
 export default function App() {
@@ -37,6 +38,7 @@ export default function App() {
         </Route>
 
         <Route path="/admin/*" element={<Suspense fallback={null}><AdminApp /></Suspense>} />
+        <Route path="/manager/*" element={<Suspense fallback={null}><ManagerApp /></Suspense>} />
         <Route path="/driver/*" element={<Suspense fallback={null}><DriverApp /></Suspense>} />
       </Routes>
     </>

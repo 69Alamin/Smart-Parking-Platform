@@ -5,6 +5,7 @@ import {
   ShieldAlert, UserRound, X,
 } from 'lucide-react'
 import { useState } from 'react'
+import { toast } from 'sonner'
 
 const navigation = [
   { label: 'Dashboard', path: '/driver/dashboard', icon: LayoutDashboard },
@@ -111,9 +112,13 @@ export function AppShell() {
           </div>
           <label className="global-search">
             <Search size={16} />
-            <input aria-label="Search anything" placeholder="Search anything..." />
+            <input aria-label="Search anything" placeholder="Search anything..." onKeyDown={(event) => {
+              if (event.key === 'Enter' && event.currentTarget.value.trim()) {
+                navigate(`/driver/find-parking?q=${encodeURIComponent(event.currentTarget.value.trim())}`)
+              }
+            }} />
           </label>
-          <button className="notification-button" aria-label="Notifications">
+          <button className="notification-button" aria-label="Notifications" onClick={() => toast.info('You’re all caught up in the driver demo.')}>
             <Bell size={18} />
             <span />
           </button>

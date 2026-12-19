@@ -4,7 +4,7 @@ import { Filter, MapPinOff, Search, X } from 'lucide-react'
 import usePageTitle from '../hooks/usePageTitle'
 import PageHeader from '../components/PageHeader'
 import LocationCard from '../components/LocationCard'
-import { locations } from '../data/locations'
+import { getLocations } from '../data/locations'
 
 const priceRanges = [
   { value: 'any', label: 'Any price', test: () => true },
@@ -32,7 +32,7 @@ export default function FindParking() {
   const results = useMemo(() => {
     const term = q.trim().toLowerCase()
     const range = priceRanges.find((r) => r.value === price) ?? priceRanges[0]
-    return locations.filter(
+    return getLocations().filter(
       (l) =>
         (!term || `${l.name} ${l.area} ${l.address}`.toLowerCase().includes(term)) &&
         range.test(l.pricePerHour) &&
