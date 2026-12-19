@@ -8,6 +8,7 @@ import {
 import { toast, Toaster } from 'sonner'
 import { db, saveMockData, type Message, type Reservation, type Violation } from '../../driver/src/mocks/db'
 import { printDocument } from '../../driver/src/lib/print'
+import './index.css'
 
 type SpaceStatus = 'Available' | 'Occupied' | 'Blocked'
 type ManagedSpace = { id: string; status: SpaceStatus }

@@ -9,7 +9,7 @@ const monorepoRoot = fileURLToPath(new URL('../', import.meta.url))
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
-    dedupe: ['react', 'react-dom', 'react-router', 'react-router-dom'],
+    dedupe: ['react', 'react-dom', 'react-router', 'react-router-dom', 'lucide-react', 'sonner'],
   },
   server: {
     fs: {
