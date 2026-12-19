@@ -6,7 +6,7 @@ import {
   Users, X, Bell, TrendingUp,
 } from "lucide-react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip as ChartTooltip, XAxis, YAxis } from "recharts";
-import { toast } from "sonner";
+import { toast, Toaster } from "sonner";
 
 type Manager = { id: string; name: string; location: string; email: string; phone: string; last: string; status: "Active" | "Suspended" };
 type Location = { id: string; name: string; area: string; manager: string; capacity: number; occupancy: number; rate: number; status: "Active" | "Maintenance" };
@@ -74,7 +74,7 @@ function Layout({ children, title }: { children:React.ReactNode; title:string })
     ["Parking Locations","/admin/locations",Building2],["Parking Spaces","/admin/spaces",Grid2X2],["Dynamic Pricing","/admin/pricing",SlidersHorizontal],
     ["Violation Categories","/admin/violations",ShieldCheck],["System Reports","/admin/reports",CalendarDays],
   ] as const;
-  function logout(){ localStorage.removeItem("parkflow-auth"); navigate("/login"); location.reload(); }
+  function logout(){ localStorage.removeItem("parkflow-auth"); navigate("/", { replace: true }); }
   return <div className="app-shell"><aside className={drawer?"sidebar open":"sidebar"}><button className="drawer-close" onClick={()=>setDrawer(false)} aria-label="Close menu"><X/></button><div className="brand"><span className="logo-mark"><CarFront/></span><strong>Park<em>Flow</em></strong></div><div className="workspace"><span className="avatar">SA</span><div><small>Admin workspace</small><b>System Admin</b></div><ChevronRight size={16}/></div><nav>{nav.map(([label,route,Icon])=><NavLink key={route} to={route} end={route==="/admin"} onClick={()=>setDrawer(false)}><Icon size={18}/><span>{label}</span></NavLink>)}</nav><div className="sidebar-bottom"><div className="help-box"><span><CircleHelp size={18}/></span><div><b>Need help?</b><small>Our support team is online</small></div></div><button className="logout" onClick={logout}><LogOut size={18}/>Log out</button></div></aside>{drawer&&<div className="drawer-backdrop" onClick={()=>setDrawer(false)}/>}<div className="main"><header className="topbar"><button className="menu-btn" onClick={()=>setDrawer(true)} aria-label="Open menu"><Menu/></button><div className="top-title"><small>Admin Portal</small><b>{title}</b></div><div className="top-actions"><label className="top-search"><Search size={16}/><input placeholder="Search anything..."/></label><button className="icon-btn bell" aria-label="Notifications"><Bell size={18}/><i/></button><Avatar name="System Admin" small/></div></header><div className="content">{children}</div></div><button className="floating-help" aria-label="Help"><CircleHelp size={22}/></button></div>;
 }
 
@@ -178,7 +178,21 @@ function Reports() {
 function App() {
   const [auth,setAuth]=useState(()=>Boolean(localStorage.getItem("parkflow-auth")));
   function login(){localStorage.setItem("parkflow-auth","true");setAuth(true);}
-  return <Routes><Route path="/login" element={auth?<Navigate to="/admin"/>:<Login onLogin={login}/>}/><Route path="/" element={auth?<Navigate to="/admin"/>:<Navigate to="/login"/>}/>{auth&&<><Route path="/admin" element={<Layout title="System overview"><Overview/></Layout>}/><Route path="/admin/managers" element={<Layout title="Parking Managers"><Managers/></Layout>}/><Route path="/admin/approvals" element={<Layout title="Driver Approvals"><Approvals/></Layout>}/><Route path="/admin/locations" element={<Layout title="Parking Locations"><Locations/></Layout>}/><Route path="/admin/spaces" element={<Layout title="Parking Spaces"><Spaces/></Layout>}/><Route path="/admin/pricing" element={<Layout title="Dynamic Pricing"><Pricing/></Layout>}/><Route path="/admin/violations" element={<Layout title="Violation Categories"><Violations/></Layout>}/><Route path="/admin/reports" element={<Layout title="System Reports"><Reports/></Layout>}/></>}<Route path="*" element={<Navigate to={auth?"/admin":"/login"}/>}/></Routes>;
+  return <div className="admin-portal">
+    <Toaster position="top-right" richColors/>
+    <Routes>
+      <Route path="login" element={auth?<Navigate to="/admin"/>:<Login onLogin={login}/>}/>
+      <Route path="" element={auth?<Layout title="System overview"><Overview/></Layout>:<Navigate to="/admin/login"/>}/>
+      <Route path="managers" element={auth?<Layout title="Parking Managers"><Managers/></Layout>:<Navigate to="/admin/login"/>}/>
+      <Route path="approvals" element={auth?<Layout title="Driver Approvals"><Approvals/></Layout>:<Navigate to="/admin/login"/>}/>
+      <Route path="locations" element={auth?<Layout title="Parking Locations"><Locations/></Layout>:<Navigate to="/admin/login"/>}/>
+      <Route path="spaces" element={auth?<Layout title="Parking Spaces"><Spaces/></Layout>:<Navigate to="/admin/login"/>}/>
+      <Route path="pricing" element={auth?<Layout title="Dynamic Pricing"><Pricing/></Layout>:<Navigate to="/admin/login"/>}/>
+      <Route path="violations" element={auth?<Layout title="Violation Categories"><Violations/></Layout>:<Navigate to="/admin/login"/>}/>
+      <Route path="reports" element={auth?<Layout title="System Reports"><Reports/></Layout>:<Navigate to="/admin/login"/>}/>
+      <Route path="*" element={<Navigate to={auth?"/admin":"/admin/login"} replace/>}/>
+    </Routes>
+  </div>;
 }
 
 export default App;

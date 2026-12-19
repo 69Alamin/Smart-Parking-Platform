@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowRight, Building2, Car, Eye, EyeOff, Info, ShieldCheck } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { ArrowRight, Building2, Car, Eye, EyeOff, ShieldCheck } from 'lucide-react'
 import usePageTitle from '../hooks/usePageTitle'
 import Button from '../components/Button'
 import Field from '../components/Field'
@@ -15,12 +15,12 @@ const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export default function Login() {
   usePageTitle('Log in')
+  const navigate = useNavigate()
   const [role, setRole] = useState('driver')
   const [values, setValues] = useState({ email: '', password: '' })
   const [remember, setRemember] = useState(true)
   const [show, setShow] = useState(false)
   const [errors, setErrors] = useState({})
-  const [notice, setNotice] = useState(false)
 
   const roleLabel = roles.find((r) => r.id === role).label
 
@@ -33,12 +33,18 @@ export default function Login() {
     e.preventDefault()
     const found = {}
     if (!emailRe.test(values.email)) found.email = 'Please enter a valid email address.'
-    if (values.password.length < 6) found.password = 'Password must be at least 6 characters.'
+    if (!values.password.trim()) found.password = 'Please enter your password.'
     setErrors(found)
     if (Object.keys(found).length) return
-    // TODO (backend): call the login API with { role, email, password, remember },
-    // store the token, then navigate to the role's dashboard.
-    setNotice(true)
+
+    if (role === 'driver') {
+      localStorage.setItem('parkflow_session', 'active')
+      navigate('/driver/dashboard', { replace: true })
+      return
+    }
+
+    localStorage.setItem('parkflow-auth', 'true')
+    navigate(role === 'manager' ? '/admin/managers' : '/admin', { replace: true })
   }
 
   return (
@@ -127,14 +133,6 @@ export default function Login() {
           Sign in as {roleLabel} <ArrowRight size={20} />
         </Button>
 
-        {notice && (
-          <div role="status" className="mt-5 flex gap-3 rounded-xl border border-brand-100 bg-brand-50 p-4 text-sm text-ink-700">
-            <Info size={20} className="mt-0.5 shrink-0 text-brand-600" />
-            <p>
-              Sign-in is a preview for now. It will work once the backend is connected.
-            </p>
-          </div>
-        )}
       </form>
 
       <p className="mt-8 text-center text-ink-500">

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import ScrollToTop from './components/ScrollToTop'
 import MainLayout from './layouts/MainLayout'
@@ -10,6 +11,9 @@ import Support from './pages/Support'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import NotFound from './pages/NotFound'
+
+const AdminApp = lazy(() => import('../../Admin/src/App'))
+const DriverApp = lazy(() => import('../../driver/src/App'))
 
 export default function App() {
   return (
@@ -31,6 +35,9 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
         </Route>
+
+        <Route path="/admin/*" element={<Suspense fallback={null}><AdminApp /></Suspense>} />
+        <Route path="/driver/*" element={<Suspense fallback={null}><DriverApp /></Suspense>} />
       </Routes>
     </>
   )
